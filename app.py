@@ -514,6 +514,63 @@ def get_stats():
         "projected_revenue": projected_revenue
     })
 
+@app.route('/api/revenue-overview', methods=['GET'])
+def get_revenue_overview():
+    user = get_current_user()
+    if not user:
+        return jsonify({"error": "Chưa đăng nhập"}), 401
+
+    now = datetime.now(VIETNAM_TIME_ZONE)
+    try:
+        year = int(request.args.get('year', now.year))
+    except (TypeError, ValueError):
+        return jsonify({"error": "Năm không hợp lệ"}), 400
+
+    if year < 2000 or year > 2100:
+        return jsonify({"error": "Năm không hợp lệ"}), 400
+
+    billable_lessons = Lesson.query.join(Student).filter(
+        Student.user_id == user.id
+    ).order_by(Lesson.date.asc()).all()
+
+    month_totals = {
+        month: {"month": month, "completed_count": 0, "revenue": 0}
+        for month in range(1, 13)
+    }
+    total_all_time = 0
+
+    for lesson in billable_lessons:
+        status = lesson.status or ('completed' if lesson.is_completed else 'scheduled')
+        if not (lesson.is_completed or status in ('completed', 'makeup')):
+            continue
+
+        fee = int(lesson.student.fee_per_session or 0)
+        total_all_time += fee
+
+        try:
+            lesson_year = int(lesson.date[:4])
+            lesson_month = int(lesson.date[5:7])
+        except (TypeError, ValueError):
+            continue
+
+        if lesson_year == year and lesson_month in month_totals:
+            month_totals[lesson_month]["completed_count"] += 1
+            month_totals[lesson_month]["revenue"] += fee
+
+    cumulative = 0
+    months = []
+    for month in range(1, 13):
+        item = month_totals[month]
+        cumulative += item["revenue"]
+        months.append({**item, "cumulative": cumulative})
+
+    return jsonify({
+        "year": year,
+        "months": months,
+        "year_total": cumulative,
+        "total_all_time": total_all_time
+    })
+
 # --- API THÊM & LẤY DANH SÁCH HỌC SINH (THEO TỪNG GIA SƯ) ---
 @app.route('/api/students', methods=['GET', 'POST'])
 def handle_students():
