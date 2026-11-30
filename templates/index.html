@@ -19,11 +19,13 @@
     <style>
         :root {
             --primary: #4f46e5;
+            --primary-dark: #3730a3;
             --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
             --success-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
             --warning-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
             --danger-gradient: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
             --bg-body: #f8fafc;
+            --text-muted: #64748b;
             --card-border: #f1f5f9;
             --card-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 8px 10px -6px rgba(15, 23, 42, 0.02);
             --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -40,6 +42,20 @@
             color: #1e293b;
             padding-bottom: calc(24px + var(--safe-bottom));
             -webkit-font-smoothing: antialiased;
+        }
+        ::selection {
+            background: #c7d2fe;
+            color: var(--primary-dark);
+        }
+        button, input, select, textarea { accent-color: var(--primary); }
+        button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+        .app-content, .header-inner {
+            width: 100%;
+            max-width: 1600px;
+            margin-inline: auto;
         }
 
         /* ===== AUTH SCREEN ===== */
@@ -82,6 +98,7 @@
             padding: 12px 20px;
             box-shadow: 0 4px 20px -2px rgba(79, 70, 229, 0.35);
         }
+        .header-brand, .header-actions { min-width: 0; }
         .header-title {
             font-size: 1.05rem;
             font-weight: 800;
@@ -115,7 +132,10 @@
             align-items: center;
             gap: 14px;
             transition: transform 0.2s ease, box-shadow 0.2s ease;
+            min-height: 78px;
+            overflow: hidden;
         }
+        .stat-copy { min-width: 0; }
         .stat-card:hover {
             transform: translateY(-2px);
             box-shadow: 0 14px 28px -6px rgba(15, 23, 42, 0.08);
@@ -139,11 +159,14 @@
             letter-spacing: 0.4px;
         }
         .stat-value {
-            font-size: 1.25rem;
+            font-size: clamp(1rem, 1.55vw, 1.25rem);
             font-weight: 800;
             color: #0f172a;
             line-height: 1.2;
             margin-top: 2px;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.025em;
         }
 
         /* ===== CARDS & SECTIONS ===== */
@@ -221,6 +244,12 @@
             transform: scale(1.02);
             filter: brightness(0.96);
         }
+        .fc .fc-daygrid-day-number {
+            color: #0f6fbd;
+            font-weight: 600;
+            text-underline-offset: 3px;
+        }
+        .fc .fc-day-today { background: #fffbeb !important; }
         .fc-theme-standard th {
             padding: 8px 0 !important;
             font-size: 0.82rem !important;
@@ -249,7 +278,9 @@
             width: 8px;
             height: 8px;
             border-radius: 50%;
+            flex: 0 0 auto;
         }
+        .calendar-mobile-hint { display: none; }
 
         /* ===== INPUTS & BUTTONS ===== */
         .form-label-custom {
@@ -268,6 +299,7 @@
             background-color: #f8fafc;
             color: #0f172a;
             transition: all 0.2s ease;
+            min-height: 44px;
         }
         .form-control:focus, .form-select:focus {
             background-color: #ffffff;
@@ -289,6 +321,14 @@
             color: white;
             box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
             transform: translateY(-1px);
+        }
+        .btn-gradient-primary:disabled,
+        .btn-gradient-success:disabled,
+        .btn-gradient-danger:disabled {
+            opacity: 0.58;
+            box-shadow: none;
+            transform: none;
+            cursor: not-allowed;
         }
         .student-item {
             transition: all 0.2s ease;
@@ -342,6 +382,7 @@
         .color-chip {
             width: 30px;
             height: 30px;
+            padding: 0;
             border-radius: 50%;
             cursor: pointer;
             border: 3px solid transparent;
@@ -584,6 +625,102 @@
             .fc .fc-toolbar-title { font-size: 0.9rem !important; }
             .fc .fc-button { padding: 4px 7px !important; font-size: 0.74rem !important; }
         }
+
+        @media (max-width: 575.98px) {
+            body { padding-bottom: calc(18px + var(--safe-bottom)); }
+            .app-header { position: relative; padding: 10px 12px 11px; }
+            .header-inner { align-items: stretch !important; gap: 9px !important; }
+            .header-brand {
+                width: 100%;
+                padding-bottom: 8px;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            }
+            .header-title { font-size: 0.92rem; letter-spacing: -0.2px; }
+            .header-meta { font-size: 0.69rem !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .header-copyright { display: none; }
+            .header-actions { width: 100%; display: flex; gap: 7px !important; }
+            .header-actions .btn-header-action {
+                min-width: 42px;
+                min-height: 42px;
+                padding: 7px 10px;
+                justify-content: center;
+            }
+            .header-actions .qr-action { flex: 1 1 auto; }
+            .stat-card {
+                min-height: 88px;
+                padding: 12px;
+                gap: 10px;
+                align-items: center;
+            }
+            .stat-icon { width: 40px; height: 40px; border-radius: 11px; font-size: 1.15rem; }
+            .stat-title { font-size: 0.67rem; line-height: 1.35; letter-spacing: 0.25px; }
+            .stat-value { font-size: clamp(0.92rem, 4.5vw, 1.12rem); margin-top: 3px; }
+            #statRevenue { font-size: clamp(0.84rem, 4vw, 1.03rem); }
+            .calendar-legend {
+                justify-content: flex-start !important;
+                flex-wrap: nowrap !important;
+                overflow-x: auto;
+                scrollbar-width: none;
+                padding: 2px 1px 4px;
+                scroll-snap-type: x proximity;
+            }
+            .calendar-legend::-webkit-scrollbar { display: none; }
+            .calendar-legend .legend-pill { flex: 0 0 auto; scroll-snap-align: start; }
+            .calendar-mobile-hint {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                color: var(--text-muted);
+                font-size: 0.7rem;
+                margin: -1px 2px 7px;
+            }
+            #calendar { padding: 7px; }
+            .fc .fc-toolbar {
+                display: grid !important;
+                grid-template-columns: auto minmax(0, 1fr) auto;
+                align-items: center;
+            }
+            .fc .fc-toolbar-chunk { min-width: 0; }
+            .fc .fc-toolbar-chunk:nth-child(2) { text-align: center; }
+            .fc .fc-toolbar-title { font-size: 0.82rem !important; white-space: nowrap; }
+            .fc .fc-button { min-height: 34px; }
+            .fc-theme-standard th { font-size: 0.71rem !important; }
+            .fc .fc-daygrid-day-frame { min-height: 72px; }
+            .fc .fc-daygrid-day-number { font-size: 0.78rem; padding: 6px 7px; }
+            .fc .fc-daygrid-dot-event {
+                width: 18px;
+                min-height: 18px;
+                padding: 4px !important;
+                margin: 1px 2px !important;
+                justify-content: center;
+                box-shadow: none;
+            }
+            .fc .fc-daygrid-dot-event .fc-event-time,
+            .fc .fc-daygrid-dot-event .fc-event-title { display: none; }
+            .fc .fc-daygrid-event-dot { margin: 0 !important; border-width: 5px !important; }
+            .fc .fc-daygrid-day-events { display: flex; flex-wrap: wrap; align-content: flex-start; }
+            .fc .fc-daygrid-event-harness { display: inline-flex; }
+            .color-palette { justify-content: space-between; gap: 7px; }
+            .color-chip { width: 36px; height: 36px; }
+            .student-item .btn { min-width: 40px; min-height: 40px; }
+            .section-header { font-size: 0.9rem; margin-bottom: 14px; }
+        }
+
+        @media (hover: none) {
+            .stat-card:hover, .student-item:hover, .fc-event:hover,
+            .btn-gradient-primary:hover, .btn-gradient-success:hover, .btn-gradient-danger:hover {
+                transform: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+            }
+        }
     </style>
 </head>
 <body>
@@ -684,35 +821,35 @@
 <div id="mainAppWrapper" class="d-none">
     <!-- HEADER BAR -->
     <header class="app-header no-print">
-        <div class="d-flex justify-content-between align-items-center max-w-7xl mx-auto flex-wrap gap-2">
-            <div>
+        <div class="header-inner d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div class="header-brand">
                 <div class="d-flex align-items-center gap-2">
                     <i class="bi bi-mortarboard-fill fs-5"></i>
                     <span class="header-title">SỔ TAY GIA SƯ & HỌC PHÍ</span>
                 </div>
-                <div style="font-size: 0.74rem; opacity: 0.9;">
-                    Gia sư: <strong id="headerTutorName"></strong> • <span class="fst-italic">Bản quyền: Nguyễn Trọng Huy</span>
+                <div class="header-meta" style="font-size: 0.74rem; opacity: 0.9;">
+                    Gia sư: <strong id="headerTutorName"></strong><span class="header-copyright"> • Bản quyền: Nguyễn Trọng Huy</span>
                 </div>
             </div>
-            <div class="d-flex align-items-center gap-1">
-                <button id="btnAdminPanel" onclick="openAdminModal()" class="btn-header-action d-none align-items-center gap-1" style="background: rgba(220, 38, 38, 0.12); color: #dc2626; border-color: rgba(220, 38, 38, 0.25);" title="Quản trị Người dùng & Phê duyệt">
+            <div class="header-actions d-flex align-items-center gap-1">
+                <button id="btnAdminPanel" onclick="openAdminModal()" class="btn-header-action d-none align-items-center gap-1" title="Quản trị Người dùng & Phê duyệt">
                     <i class="bi bi-shield-lock-fill"></i> <span class="d-none d-sm-inline fw-bold">Admin Quản trị</span>
                     <span id="adminPendingBadge" class="badge rounded-pill bg-danger d-none" style="font-size: 0.65rem; padding: 2px 6px;">0</span>
                 </button>
                 <button id="btnReload" onclick="reloadAppData()" class="btn-header-action d-flex align-items-center gap-1" title="Làm mới dữ liệu">
                     <i class="bi bi-arrow-clockwise"></i> <span class="d-none d-sm-inline">Làm mới</span>
                 </button>
-                <button onclick="openBankModal()" class="btn-header-action d-flex align-items-center gap-1" title="Cài đặt số tài khoản VietQR">
+                <button id="btnQrSettings" onclick="openBankModal()" class="btn-header-action qr-action d-flex align-items-center gap-1" title="Cài đặt số tài khoản VietQR">
                     <i class="bi bi-qr-code"></i> <span>Cài đặt QR</span>
                 </button>
-                <button onclick="doLogout()" class="btn-header-action d-flex align-items-center gap-1" title="Đăng xuất">
+                <button onclick="doLogout()" class="btn-header-action d-flex align-items-center gap-1" title="Đăng xuất" aria-label="Đăng xuất">
                     <i class="bi bi-box-arrow-right"></i>
                 </button>
             </div>
         </div>
     </header>
 
-    <div class="container-fluid px-3 px-md-4 py-3">
+    <div class="app-content container-fluid px-3 px-md-4 py-3">
 
         <!-- Cảnh báo nếu mở nhầm qua file:// -->
         <div id="fileProtocolAlert" class="alert alert-danger d-none mb-3 shadow-sm" role="alert">
@@ -729,7 +866,7 @@
                     <div class="stat-icon" style="background: var(--primary-gradient);">
                         <i class="bi bi-people-fill"></i>
                     </div>
-                    <div>
+                    <div class="stat-copy">
                         <div class="stat-title">Học sinh</div>
                         <div class="stat-value" id="statStudents">0</div>
                     </div>
@@ -740,7 +877,7 @@
                     <div class="stat-icon" style="background: var(--success-gradient);">
                         <i class="bi bi-check2-circle"></i>
                     </div>
-                    <div>
+                    <div class="stat-copy">
                         <div class="stat-title">Đã dạy tháng này</div>
                         <div class="stat-value text-success" id="statCompleted">0 buổi</div>
                     </div>
@@ -751,7 +888,7 @@
                     <div class="stat-icon" style="background: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%);">
                         <i class="bi bi-calendar3"></i>
                     </div>
-                    <div>
+                    <div class="stat-copy">
                         <div class="stat-title">Tổng lịch tháng</div>
                         <div class="stat-value" id="statTotalLessons">0 buổi</div>
                     </div>
@@ -762,7 +899,7 @@
                     <div class="stat-icon" style="background: var(--danger-gradient);">
                         <i class="bi bi-cash-stack"></i>
                     </div>
-                    <div>
+                    <div class="stat-copy">
                         <div class="stat-title">Thu nhập đã đạt</div>
                         <div class="stat-value text-danger" id="statRevenue">0 đ</div>
                     </div>
@@ -773,12 +910,13 @@
         <div class="row g-3">
             <!-- ===== CALENDAR COLUMN ===== -->
             <div class="col-xl-8 col-lg-7 order-1 order-lg-2 no-print">
-                <div class="d-flex justify-content-center flex-wrap gap-2 mb-2">
+                <div class="calendar-legend d-flex justify-content-center flex-wrap gap-2 mb-2" aria-label="Chú thích trạng thái lịch">
                     <span class="legend-pill"><span class="legend-dot" style="background: #4f46e5;"></span> Chưa dạy</span>
                     <span class="legend-pill"><span class="legend-dot" style="background: #10b981;"></span> Đã hoàn thành (✓)</span>
                     <span class="legend-pill"><span class="legend-dot" style="background: #64748b;"></span> Học sinh nghỉ (✕)</span>
                     <span class="legend-pill"><span class="legend-dot" style="background: #f59e0b;"></span> Dạy bù (↻)</span>
                 </div>
+                <div class="calendar-mobile-hint"><i class="bi bi-hand-index-thumb"></i> Chạm vào chấm màu trong lịch để xem chi tiết buổi học.</div>
 
                 <div id="calendar"></div>
             </div>
@@ -806,12 +944,12 @@
                     <div class="mb-3">
                         <label class="form-label-custom">Màu nhận diện lịch:</label>
                         <div class="color-palette">
-                            <span class="color-chip active" data-color="#4f46e5" style="background:#4f46e5" onclick="selectStudentColor(this)" title="Xanh chàm"></span>
-                            <span class="color-chip" data-color="#ec4899" style="background:#ec4899" onclick="selectStudentColor(this)" title="Hồng tươi"></span>
-                            <span class="color-chip" data-color="#0284c7" style="background:#0284c7" onclick="selectStudentColor(this)" title="Xanh biển"></span>
-                            <span class="color-chip" data-color="#eab308" style="background:#eab308" onclick="selectStudentColor(this)" title="Vàng tươi"></span>
-                            <span class="color-chip" data-color="#f43f5e" style="background:#f43f5e" onclick="selectStudentColor(this)" title="Đỏ tươi"></span>
-                            <span class="color-chip" data-color="#06b6d4" style="background:#06b6d4" onclick="selectStudentColor(this)" title="Xanh ngọc"></span>
+                            <button type="button" class="color-chip active" data-color="#4f46e5" style="background:#4f46e5" onclick="selectStudentColor(this)" title="Xanh chàm" aria-label="Chọn màu xanh chàm" aria-pressed="true"></button>
+                            <button type="button" class="color-chip" data-color="#ec4899" style="background:#ec4899" onclick="selectStudentColor(this)" title="Hồng tươi" aria-label="Chọn màu hồng tươi" aria-pressed="false"></button>
+                            <button type="button" class="color-chip" data-color="#0284c7" style="background:#0284c7" onclick="selectStudentColor(this)" title="Xanh biển" aria-label="Chọn màu xanh biển" aria-pressed="false"></button>
+                            <button type="button" class="color-chip" data-color="#eab308" style="background:#eab308" onclick="selectStudentColor(this)" title="Vàng tươi" aria-label="Chọn màu vàng tươi" aria-pressed="false"></button>
+                            <button type="button" class="color-chip" data-color="#f43f5e" style="background:#f43f5e" onclick="selectStudentColor(this)" title="Đỏ tươi" aria-label="Chọn màu đỏ tươi" aria-pressed="false"></button>
+                            <button type="button" class="color-chip" data-color="#06b6d4" style="background:#06b6d4" onclick="selectStudentColor(this)" title="Xanh ngọc" aria-label="Chọn màu xanh ngọc" aria-pressed="false"></button>
                         </div>
                         <input type="hidden" id="studentColor" value="#4f46e5">
                     </div>
@@ -1071,24 +1209,24 @@
                 <label class="form-label-custom mb-2">Trạng thái buổi học hôm nay:</label>
                 <div class="row g-2 mb-3">
                     <div class="col-6">
-                        <div class="status-card-btn" id="stCompleted" onclick="setModalStatus('completed')">
+                        <button type="button" class="status-card-btn w-100" id="stCompleted" onclick="setModalStatus('completed')">
                             ✓ Đã hoàn thành
-                        </div>
+                        </button>
                     </div>
                     <div class="col-6">
-                        <div class="status-card-btn" id="stScheduled" onclick="setModalStatus('scheduled')">
+                        <button type="button" class="status-card-btn w-100" id="stScheduled" onclick="setModalStatus('scheduled')">
                             ● Chưa dạy
-                        </div>
+                        </button>
                     </div>
                     <div class="col-6">
-                        <div class="status-card-btn" id="stCancelled" onclick="setModalStatus('cancelled')">
+                        <button type="button" class="status-card-btn w-100" id="stCancelled" onclick="setModalStatus('cancelled')">
                             ✕ Học sinh nghỉ
-                        </div>
+                        </button>
                     </div>
                     <div class="col-6">
-                        <div class="status-card-btn" id="stMakeup" onclick="setModalStatus('makeup')">
+                        <button type="button" class="status-card-btn w-100" id="stMakeup" onclick="setModalStatus('makeup')">
                             ↻ Buổi dạy bù
-                        </div>
+                        </button>
                     </div>
                 </div>
 
@@ -1403,8 +1541,12 @@
     }
 
     function selectStudentColor(el) {
-        document.querySelectorAll('.color-chip').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.color-chip').forEach(c => {
+            c.classList.remove('active');
+            c.setAttribute('aria-pressed', 'false');
+        });
         el.classList.add('active');
+        el.setAttribute('aria-pressed', 'true');
         document.getElementById('studentColor').value = el.getAttribute('data-color');
     }
 
