@@ -994,6 +994,10 @@
             box-shadow: 0 5px 10px -9px rgba(23,34,44,.65);
             transition: transform .16s ease, filter .16s ease;
         }
+        .fc-event.lesson-status-scheduled { background: #eeefff !important; border-color: #4f46e5 !important; color: #302a87 !important; }
+        .fc-event.lesson-status-completed { background: #e5f8f1 !important; border-color: #10b981 !important; color: #086548 !important; }
+        .fc-event.lesson-status-cancelled { background: #eef1f4 !important; border-color: #64748b !important; color: #3d4b5b !important; }
+        .fc-event.lesson-status-makeup { background: #fff4d6 !important; border-color: #f59e0b !important; color: #8a4c04 !important; }
 
         .inspector-tabs {
             display: grid;
@@ -1171,44 +1175,98 @@
         .revenue-summary strong { display: block; margin-top: 4px; color: #fff; font-size: clamp(1.05rem, 1.8vw, 1.45rem); font-variant-numeric: tabular-nums; }
         .revenue-state { padding: 28px 20px; color: var(--muted-ink); font-size: .82rem; text-align: center; }
         .revenue-error { color: #a72b1d; background: #fff1ee; }
-        .revenue-chart {
-            min-width: 720px;
-            padding: 22px 20px 18px;
-            display: grid;
-            grid-template-columns: repeat(12, minmax(48px, 1fr));
-            gap: 8px;
-            align-items: end;
-            overflow-x: auto;
+        .revenue-chart-shell {
+            padding: 16px 20px 10px;
             border-bottom: 1px solid var(--line);
+            background: var(--sheet);
         }
-        .revenue-bar-button {
-            min-width: 0;
-            padding: 0;
-            border: 0;
-            background: transparent;
-            color: var(--ink);
-            font: inherit;
-            text-align: center;
-        }
-        .revenue-bar-value { display: block; min-height: 18px; margin-bottom: 5px; color: var(--muted-ink); font-size: .58rem; font-variant-numeric: tabular-nums; }
-        .revenue-bar-track {
-            height: 150px;
+        .revenue-chart-legend {
+            min-height: 28px;
             display: flex;
-            align-items: flex-end;
-            background: var(--paper);
-            border: 1px solid #ddd6c8;
-            border-radius: 5px 5px 2px 2px;
-            overflow: hidden;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            color: var(--muted-ink);
+            font-size: .68rem;
         }
-        .revenue-bar-fill {
+        .revenue-chart-legend strong { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
+        .revenue-chart-legend-dot { width: 16px; height: 3px; border-radius: 999px; background: var(--coral); }
+        .revenue-chart {
             width: 100%;
-            min-height: 3px;
-            background: var(--blue);
-            transition: height .45s cubic-bezier(.2,.8,.2,1), background .2s ease;
+            min-width: 0;
+            position: relative;
+            overflow: hidden;
+            outline: none;
+            touch-action: manipulation;
         }
-        .revenue-bar-button:hover .revenue-bar-fill, .revenue-bar-button:focus-visible .revenue-bar-fill { background: var(--coral); }
-        .revenue-bar-button.is-current .revenue-bar-fill { background: var(--mustard); }
-        .revenue-bar-month { display: block; margin-top: 6px; font-size: .67rem; font-weight: 700; }
+        .revenue-chart:focus-visible { outline: 3px solid rgba(30,90,232,.28); outline-offset: 3px; }
+        .revenue-line-svg { display: block; width: 100%; height: auto; }
+        .revenue-grid-line { stroke: #ded7ca; stroke-width: 1; }
+        .revenue-axis-label { fill: #6e777d; font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .revenue-month-label { fill: #283841; font-size: 10px; font-weight: 750; text-anchor: middle; }
+        .revenue-line-area { fill: rgba(244,93,72,.09); }
+        .revenue-line-path {
+            fill: none;
+            stroke: var(--coral);
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            vector-effect: non-scaling-stroke;
+        }
+        .revenue-line-point {
+            fill: var(--sheet);
+            stroke: var(--coral);
+            stroke-width: 2.5;
+            vector-effect: non-scaling-stroke;
+        }
+        .revenue-line-point.is-selected { fill: var(--coral); stroke: var(--ink); }
+        .revenue-current-ring { fill: none; stroke: var(--mustard); stroke-width: 3; vector-effect: non-scaling-stroke; }
+        .revenue-point-value {
+            fill: var(--ink);
+            font-size: 10px;
+            font-weight: 800;
+            text-anchor: middle;
+            paint-order: stroke;
+            stroke: var(--sheet);
+            stroke-width: 4px;
+            stroke-linejoin: round;
+        }
+        .revenue-chart-hit { fill: transparent; cursor: crosshair; }
+        .revenue-chart-detail {
+            padding: 12px 20px 14px;
+            display: grid;
+            grid-template-columns: 44px minmax(0, 1fr) 44px;
+            gap: 10px;
+            align-items: center;
+            border-bottom: 1px solid var(--line);
+            background: var(--paper);
+        }
+        .revenue-detail-step {
+            width: 44px;
+            height: 44px;
+            border: 1px solid #d4ccbe;
+            border-radius: 7px;
+            background: var(--sheet);
+            color: var(--ink);
+        }
+        .revenue-detail-step:hover { border-color: var(--blue); color: var(--blue-dark); }
+        .revenue-detail-main { min-width: 0; display: grid; grid-template-columns: minmax(120px, 1.15fr) repeat(2, minmax(92px, 1fr)) auto; align-items: center; gap: 16px; }
+        .revenue-detail-item { min-width: 0; }
+        .revenue-detail-item span { display: block; color: var(--muted-ink); font-size: .62rem; }
+        .revenue-detail-item strong { display: block; margin-top: 2px; color: var(--ink); font-size: .8rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .revenue-detail-item:first-child strong { color: var(--coral); font-size: 1rem; }
+        .revenue-open-month {
+            min-height: 44px;
+            padding: 9px 13px;
+            border: 0;
+            border-radius: 7px;
+            background: var(--blue);
+            color: #fff;
+            font-size: .7rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+        .revenue-open-month:hover { background: var(--blue-dark); }
         .revenue-table-wrap { overflow-x: auto; }
         .revenue-table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: .76rem; }
         .revenue-table th, .revenue-table td { padding: 11px 20px; border-bottom: 1px solid #e3dccf; text-align: right; font-variant-numeric: tabular-nums; }
@@ -1281,7 +1339,8 @@
             .revenue-head h2 { font-size: .96rem; }
             .revenue-summary > div { padding: 13px 14px; }
             .revenue-summary strong { font-size: .98rem; }
-            .revenue-chart { padding-inline: 14px; }
+            .revenue-chart-shell { padding-inline: 14px; }
+            .revenue-chart-detail { padding-inline: 14px; }
             .revenue-table th, .revenue-table td { padding-inline: 14px; }
         }
         @media (max-width: 575.98px) {
@@ -1301,9 +1360,6 @@
                 margin: 1px 2px !important;
                 padding: 3px 4px !important;
                 justify-content: flex-start;
-                background: #fffefa !important;
-                color: var(--ink) !important;
-                border: 1px solid #ddd6c8 !important;
                 box-shadow: none;
             }
             .fc .fc-daygrid-event-harness { width: 100%; display: block; }
@@ -1319,6 +1375,15 @@
             .revenue-summary { grid-template-columns: 1fr; }
             .revenue-summary > div { border-right: 0; border-bottom: 1px solid rgba(255,255,255,.16); }
             .revenue-summary > div:last-child { border-bottom: 0; }
+            .revenue-chart-shell { padding: 12px 8px 8px; }
+            .revenue-chart-legend { gap: 8px; font-size: .62rem; }
+            .revenue-chart-legend > span:last-child { display: none; }
+            .revenue-chart-detail { padding: 10px 8px 12px; gap: 6px; }
+            .revenue-detail-main { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+            .revenue-detail-item { text-align: center; }
+            .revenue-detail-item span { font-size: .56rem; }
+            .revenue-detail-item strong, .revenue-detail-item:first-child strong { font-size: .72rem; }
+            .revenue-open-month { grid-column: 1 / -1; width: 100%; }
         }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
@@ -1872,7 +1937,32 @@
             <div id="revenueLoading" class="revenue-state">Đang tổng hợp thu nhập...</div>
             <div id="revenueError" class="revenue-state revenue-error d-none"></div>
             <div id="revenueContent" class="d-none">
-                <div class="revenue-chart" id="revenueChart" aria-label="Biểu đồ thu nhập 12 tháng"></div>
+                <div class="revenue-chart-shell">
+                    <div class="revenue-chart-legend">
+                        <strong><span class="revenue-chart-legend-dot"></span> Thu nhập từng tháng</strong>
+                        <span>Chạm gần một điểm để xem chi tiết</span>
+                    </div>
+                    <div class="revenue-chart" id="revenueChart" role="img" tabindex="0" aria-label="Biểu đồ đường thu nhập 12 tháng"></div>
+                </div>
+                <div class="revenue-chart-detail" aria-live="polite">
+                    <button type="button" class="revenue-detail-step" onclick="stepRevenueChartMonth(-1)" aria-label="Xem chi tiết tháng trước"><i class="bi bi-chevron-left"></i></button>
+                    <div class="revenue-detail-main">
+                        <div class="revenue-detail-item">
+                            <span id="revenueDetailMonth">Tháng</span>
+                            <strong id="revenueDetailAmount">0 đ</strong>
+                        </div>
+                        <div class="revenue-detail-item">
+                            <span>Số buổi đã dạy</span>
+                            <strong id="revenueDetailLessons">0 buổi</strong>
+                        </div>
+                        <div class="revenue-detail-item">
+                            <span>Lũy kế trong năm</span>
+                            <strong id="revenueDetailCumulative">0 đ</strong>
+                        </div>
+                        <button type="button" class="revenue-open-month" onclick="openRevenueChartMonth()"><i class="bi bi-calendar3 me-1"></i> Mở lịch tháng này</button>
+                    </div>
+                    <button type="button" class="revenue-detail-step" onclick="stepRevenueChartMonth(1)" aria-label="Xem chi tiết tháng sau"><i class="bi bi-chevron-right"></i></button>
+                </div>
                 <div class="revenue-table-wrap">
                     <table class="revenue-table">
                         <thead>
@@ -2171,6 +2261,10 @@
     const APP_TIME_ZONE = 'Asia/Ho_Chi_Minh';
     let lastVietnamDate = '';
     let revenueOverviewYear = Number(getVietnamDateContext().month.slice(0, 4));
+    let revenueOverviewData = null;
+    let selectedRevenueChartMonth = null;
+    let revenueChartResizeObserver = null;
+    let revenueChartResizeTimer = null;
 
     function formatVNNumber(num) {
         return Number(num).toLocaleString('vi-VN');
@@ -2719,6 +2813,127 @@
         focusWorkspace('calendar');
     }
 
+    function getNiceRevenueMaximum(value) {
+        const safeValue = Math.max(1, Number(value || 0));
+        const magnitude = 10 ** Math.floor(Math.log10(safeValue));
+        const normalized = safeValue / magnitude;
+        const factor = normalized <= 1 ? 1 : normalized <= 2 ? 2 : normalized <= 5 ? 5 : 10;
+        return factor * magnitude;
+    }
+
+    function updateRevenueChartDetail() {
+        if (!revenueOverviewData || !selectedRevenueChartMonth) return;
+        const item = revenueOverviewData.months.find(month => month.month === selectedRevenueChartMonth);
+        if (!item) return;
+
+        document.getElementById('revenueDetailMonth').textContent = `Tháng ${item.month}/${revenueOverviewData.year}`;
+        document.getElementById('revenueDetailAmount').textContent = `${formatVNNumber(item.revenue)} đ`;
+        document.getElementById('revenueDetailLessons').textContent = `${formatVNNumber(item.completed_count)} buổi`;
+        document.getElementById('revenueDetailCumulative').textContent = `${formatVNNumber(item.cumulative)} đ`;
+
+        const chart = document.getElementById('revenueChart');
+        if (chart) {
+            chart.setAttribute('aria-label', `Biểu đồ đường thu nhập năm ${revenueOverviewData.year}. Đang chọn tháng ${item.month}: ${formatVNNumber(item.revenue)} đồng, ${item.completed_count} buổi.`);
+        }
+    }
+
+    function selectRevenueChartPoint(monthNumber) {
+        if (!revenueOverviewData) return;
+        selectedRevenueChartMonth = Math.min(12, Math.max(1, Number(monthNumber) || 1));
+        renderRevenueLineChart(revenueOverviewData);
+        updateRevenueChartDetail();
+    }
+
+    function stepRevenueChartMonth(offset) {
+        selectRevenueChartPoint((selectedRevenueChartMonth || 1) + offset);
+    }
+
+    function openRevenueChartMonth() {
+        if (selectedRevenueChartMonth) selectRevenueMonth(selectedRevenueChartMonth);
+    }
+
+    function renderRevenueLineChart(data) {
+        const chart = document.getElementById('revenueChart');
+        if (!chart || !data || !data.months?.length) return;
+
+        const width = Math.max(300, Math.round(chart.getBoundingClientRect().width || 720));
+        const isMobileChart = width < 520;
+        const height = isMobileChart ? 228 : 280;
+        const margin = isMobileChart
+            ? { top: 32, right: 10, bottom: 32, left: 36 }
+            : { top: 38, right: 22, bottom: 38, left: 58 };
+        const plotWidth = width - margin.left - margin.right;
+        const plotHeight = height - margin.top - margin.bottom;
+        const baseline = margin.top + plotHeight;
+        const maxRevenue = Math.max(0, ...data.months.map(item => Number(item.revenue || 0)));
+        const chartMaximum = getNiceRevenueMaximum(maxRevenue);
+        const current = getVietnamDateContext();
+        const currentYear = Number(current.month.slice(0, 4));
+        const currentMonth = Number(current.month.slice(5, 7));
+        const maxMonth = data.months.find(item => Number(item.revenue || 0) === maxRevenue)?.month;
+        const xAt = index => margin.left + (plotWidth * index / 11);
+        const yAt = value => margin.top + plotHeight - (Number(value || 0) / chartMaximum * plotHeight);
+        const points = data.months.map((item, index) => ({ item, x: xAt(index), y: yAt(item.revenue) }));
+        const linePath = points.map((point, index) => `${index ? 'L' : 'M'} ${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join(' ');
+        const areaPath = `M ${points[0].x.toFixed(2)} ${baseline.toFixed(2)} ${points.map(point => `L ${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join(' ')} L ${points[points.length - 1].x.toFixed(2)} ${baseline.toFixed(2)} Z`;
+
+        const grid = Array.from({ length: 5 }, (_, index) => {
+            const y = margin.top + (plotHeight * index / 4);
+            const value = chartMaximum * (4 - index) / 4;
+            const tickLabel = maxRevenue === 0 ? (index === 4 ? '0' : '') : formatCompactMoney(value);
+            return `<line class="revenue-grid-line" x1="${margin.left}" y1="${y}" x2="${width - margin.right}" y2="${y}"></line><text class="revenue-axis-label" x="${margin.left - 7}" y="${y + 3}" text-anchor="end">${tickLabel}</text>`;
+        }).join('');
+
+        const monthLabels = points.map(point => `<text class="revenue-month-label" x="${point.x}" y="${height - 9}">T${point.item.month}</text>`).join('');
+        const pointMarks = points.map(point => {
+            const isSelected = point.item.month === selectedRevenueChartMonth;
+            const isCurrent = data.year === currentYear && point.item.month === currentMonth;
+            return `${isCurrent ? `<circle class="revenue-current-ring" cx="${point.x}" cy="${point.y}" r="8"></circle>` : ''}<circle class="revenue-line-point${isSelected ? ' is-selected' : ''}" cx="${point.x}" cy="${point.y}" r="${isSelected ? 5 : 3.5}"></circle>`;
+        }).join('');
+        const valueLabels = points.filter(point => {
+            if (!point.item.revenue) return false;
+            return !isMobileChart || point.item.month === selectedRevenueChartMonth || point.item.month === maxMonth;
+        }).map(point => `<text class="revenue-point-value" x="${point.x}" y="${Math.max(13, point.y - 11)}">${formatCompactMoney(point.item.revenue)}</text>`).join('');
+
+        chart.innerHTML = `
+            <svg class="revenue-line-svg" viewBox="0 0 ${width} ${height}" aria-hidden="true" focusable="false">
+                ${grid}
+                <path class="revenue-line-area" d="${areaPath}"></path>
+                <path class="revenue-line-path" d="${linePath}"></path>
+                ${pointMarks}
+                ${valueLabels}
+                ${monthLabels}
+                <rect class="revenue-chart-hit" x="${margin.left - 10}" y="${margin.top - 18}" width="${plotWidth + 20}" height="${plotHeight + 30}"></rect>
+            </svg>`;
+
+        const svg = chart.querySelector('svg');
+        svg.addEventListener('click', event => {
+            const bounds = svg.getBoundingClientRect();
+            const svgX = (event.clientX - bounds.left) * width / bounds.width;
+            const nearestIndex = Math.round((svgX - margin.left) / plotWidth * 11);
+            selectRevenueChartPoint(Math.min(12, Math.max(1, nearestIndex + 1)));
+        });
+        chart.onkeydown = event => {
+            if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                event.preventDefault();
+                stepRevenueChartMonth(event.key === 'ArrowLeft' ? -1 : 1);
+            } else if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                openRevenueChartMonth();
+            }
+        };
+
+        if (!revenueChartResizeObserver && 'ResizeObserver' in window) {
+            revenueChartResizeObserver = new ResizeObserver(() => {
+                clearTimeout(revenueChartResizeTimer);
+                revenueChartResizeTimer = setTimeout(() => {
+                    if (revenueOverviewData) renderRevenueLineChart(revenueOverviewData);
+                }, 120);
+            });
+            revenueChartResizeObserver.observe(chart);
+        }
+    }
+
     async function loadRevenueOverview() {
         const loading = document.getElementById('revenueLoading');
         const error = document.getElementById('revenueError');
@@ -2741,23 +2956,15 @@
             document.getElementById('revenueYearTotal').textContent = `${formatVNNumber(data.year_total)} đ`;
             document.getElementById('revenueAllTimeTotal').textContent = `${formatVNNumber(data.total_all_time)} đ`;
 
-            const maxRevenue = Math.max(1, ...data.months.map(item => Number(item.revenue || 0)));
             const current = getVietnamDateContext();
             const currentYear = Number(current.month.slice(0, 4));
             const currentMonth = Number(current.month.slice(5, 7));
-            const chart = document.getElementById('revenueChart');
-            chart.innerHTML = data.months.map(item => {
-                const height = item.revenue > 0 ? Math.max(5, Math.round((item.revenue / maxRevenue) * 100)) : 2;
-                const isCurrent = data.year === currentYear && item.month === currentMonth;
-                const label = `Tháng ${item.month}: ${formatVNNumber(item.revenue)} đồng, ${item.completed_count} buổi`;
-                return `
-                    <button type="button" class="revenue-bar-button${isCurrent ? ' is-current' : ''}" onclick="selectRevenueMonth(${item.month})" aria-label="${label}" title="${label}">
-                        <span class="revenue-bar-value">${formatCompactMoney(item.revenue)}</span>
-                        <span class="revenue-bar-track"><span class="revenue-bar-fill" style="height:${height}%"></span></span>
-                        <span class="revenue-bar-month">T${item.month}</span>
-                    </button>
-                `;
-            }).join('');
+            const previousOverviewYear = revenueOverviewData?.year;
+            revenueOverviewData = data;
+            if (!selectedRevenueChartMonth || previousOverviewYear !== data.year) {
+                const latestActiveMonth = [...data.months].reverse().find(item => item.completed_count > 0 || item.revenue > 0)?.month;
+                selectedRevenueChartMonth = data.year === currentYear ? currentMonth : (latestActiveMonth || 12);
+            }
 
             const taughtMonths = data.months.filter(item => item.completed_count > 0 || item.revenue > 0);
             const tableBody = document.getElementById('revenueTableBody');
@@ -2772,6 +2979,8 @@
 
             loading.classList.add('d-none');
             content.classList.remove('d-none');
+            renderRevenueLineChart(data);
+            updateRevenueChartDetail();
         } catch (e) {
             loading.classList.add('d-none');
             error.textContent = `${e.message} Vui lòng bấm Làm mới để thử lại.`;
@@ -2865,6 +3074,11 @@
                 }
                 updateWorkspaceDate(anchor);
             },
+            eventClassNames: function(info) {
+                const props = info.event.extendedProps;
+                const status = props.status || (props.is_completed ? 'completed' : 'scheduled');
+                return [`lesson-status-${status}`];
+            },
             eventContent: function(info) {
                 const props = info.event.extendedProps;
                 const wrapper = document.createElement('div');
@@ -2891,7 +3105,14 @@
             },
             eventDidMount: function(info) {
                 const props = info.event.extendedProps;
-                info.el.title = `${props.student_name || info.event.title} · ${props.start_time || ''}-${props.end_time || ''}`;
+                const statusLabels = {
+                    scheduled: 'Chưa dạy',
+                    completed: 'Đã hoàn thành',
+                    cancelled: 'Học sinh nghỉ',
+                    makeup: 'Dạy bù'
+                };
+                const status = props.status || (props.is_completed ? 'completed' : 'scheduled');
+                info.el.title = `${props.student_name || info.event.title} · ${props.start_time || ''}-${props.end_time || ''} · ${statusLabels[status] || 'Chưa dạy'}`;
             },
             eventClick: function(info) {
                 const props = info.event.extendedProps;

@@ -748,7 +748,7 @@ def handle_lessons():
             color = "#f59e0b" # Cam
             prefix = "↻ [Bù] "
         else:
-            color = base_color
+            color = "#4f46e5" # Chàm - chưa dạy
             prefix = "● "
 
         text_color = "#0f172a" if color == "#eab308" else "#ffffff"
