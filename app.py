@@ -3,6 +3,7 @@ from flask import Flask, render_template, request, jsonify, session
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 app = Flask(__name__)
 app.secret_key = 'so_tay_gia_su_pro_secret_key_nguyen_trong_huy'
@@ -15,6 +16,7 @@ if database_url and database_url.startswith('postgres://'):
 app.config['SQLALCHEMY_DATABASE_URI'] = database_url or ('sqlite:///' + os.path.join(BASE_DIR, 'tutoring_platform.db'))
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
+VIETNAM_TIME_ZONE = ZoneInfo("Asia/Ho_Chi_Minh")
 
 # Chống lưu Cache trên trình duyệt điện thoại để bấm Reload là cập nhật ngay lập tức
 @app.after_request
@@ -343,7 +345,7 @@ def demo_login():
         s1 = Student(user_id=demo_user.id, name='Minh Anh (Mẫu)', fee_per_session=200000, color='#4f46e5')
         db.session.add(s1)
         db.session.commit()
-        today = datetime.now().strftime("%Y-%m-%d")
+        today = datetime.now(VIETNAM_TIME_ZONE).strftime("%Y-%m-%d")
         db.session.add(Lesson(
             student_id=s1.id, date=today, start_time='19:30', end_time='21:30',
             note='Ôn tập chuyên đề Hình học', is_completed=True, status='completed'
@@ -485,7 +487,7 @@ def get_stats():
     if not user:
         return jsonify({"error": "Chưa đăng nhập"}), 401
 
-    now = datetime.now()
+    now = datetime.now(VIETNAM_TIME_ZONE)
     curr_month = request.args.get('month', now.strftime('%Y-%m'))
     
     total_students = Student.query.filter_by(user_id=user.id).count()

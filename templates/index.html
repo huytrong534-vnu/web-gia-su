@@ -926,7 +926,7 @@
                         </div>
                         <div class="col-5">
                             <label class="form-label-custom">Tháng</label>
-                            <input type="month" id="searchMonth" class="form-control" onchange="syncSearchMonth(this.value); loadStats();">
+                            <input type="month" id="searchMonth" class="form-control" onchange="handleSearchMonthChange(this.value);">
                         </div>
                     </div>
 
@@ -934,7 +934,7 @@
                     <div id="mergeStudentControls" class="d-none no-print mb-2">
                         <div class="mb-2">
                             <label class="form-label-custom">Tháng tính học phí</label>
-                            <input type="month" id="searchMonthMerged" class="form-control" onchange="syncSearchMonth(this.value); loadStats();">
+                            <input type="month" id="searchMonthMerged" class="form-control" onchange="handleSearchMonthChange(this.value);">
                         </div>
                         <div class="p-2 bg-light rounded-3 border mb-2">
                             <div class="d-flex justify-content-between align-items-center mb-1">
@@ -1331,9 +1331,69 @@
     let currentUser = null;
     let adminUsersCache = [];
     let currentAdminFilter = 'all';
+    const APP_TIME_ZONE = 'Asia/Ho_Chi_Minh';
+    let lastVietnamDate = '';
 
     function formatVNNumber(num) {
         return Number(num).toLocaleString('vi-VN');
+    }
+
+    function getVietnamDateContext(date = new Date()) {
+        const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone: APP_TIME_ZONE,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+        }).formatToParts(date);
+        const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+        const year = Number(values.year);
+        const monthNumber = Number(values.month);
+        const month = `${values.year}-${values.month}`;
+        const day = `${month}-${values.day}`;
+        const lastDayNumber = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+
+        return {
+            day,
+            month,
+            endOfMonth: `${month}-${String(lastDayNumber).padStart(2, '0')}`
+        };
+    }
+
+    async function refreshCurrentMonthData() {
+        await loadStats();
+        if (calendar) calendar.refetchEvents();
+
+        const invoiceContainer = document.getElementById('invoiceContainer');
+        if (currentInvoiceData && invoiceContainer && !invoiceContainer.classList.contains('d-none')) {
+            invoiceContainer.classList.add('d-none');
+            await calculateInvoice();
+        }
+    }
+
+    async function syncAppToVietnamDate(force = false) {
+        const current = getVietnamDateContext();
+        const previousDay = lastVietnamDate;
+        const previousMonth = previousDay ? previousDay.slice(0, 7) : '';
+        const monthChanged = Boolean(previousMonth && previousMonth !== current.month);
+        const shouldUseCurrentMonth = force || !previousDay || monthChanged;
+
+        if (shouldUseCurrentMonth) {
+            syncSearchMonth(current.month);
+            const lessonDate = document.getElementById('lessonDate');
+            const endDate = document.getElementById('endDate');
+            if (lessonDate && (force || !lessonDate.value || lessonDate.value === previousDay)) lessonDate.value = current.day;
+            if (endDate && (force || !endDate.value || monthChanged)) endDate.value = current.endOfMonth;
+            if (calendar) calendar.gotoDate(current.day);
+        } else if (previousDay && previousDay !== current.day) {
+            const lessonDate = document.getElementById('lessonDate');
+            if (lessonDate && lessonDate.value === previousDay) lessonDate.value = current.day;
+        }
+
+        lastVietnamDate = current.day;
+
+        if (monthChanged && currentUser) {
+            await refreshCurrentMonthData();
+        }
     }
 
     function formatCurrencyInput(input) {
@@ -1781,14 +1841,14 @@
         editModal = new bootstrap.Modal(document.getElementById('editModal'));
         bankModal = new bootstrap.Modal(document.getElementById('bankModal'));
 
-        const now = new Date();
-        const curMonthStr = now.toISOString().slice(0, 7);
-        document.getElementById('searchMonth').value = curMonthStr;
-        const searchMonthMergedEl = document.getElementById('searchMonthMerged');
-        if (searchMonthMergedEl) searchMonthMergedEl.value = curMonthStr;
-        document.getElementById('lessonDate').value = now.toISOString().slice(0, 10);
-        const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-        document.getElementById('endDate').value = lastDay.toISOString().slice(0, 10);
+        syncAppToVietnamDate(true);
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) syncAppToVietnamDate();
+        });
+        window.addEventListener('pageshow', () => syncAppToVietnamDate());
+        window.addEventListener('focus', () => syncAppToVietnamDate());
+        window.setInterval(() => syncAppToVietnamDate(), 60 * 1000);
 
         checkAuth();
     });
@@ -1806,6 +1866,7 @@
 
         calendar = new FullCalendar.Calendar(calendarEl, {
             initialView: isMobile ? 'timeGridDay' : 'timeGridWeek',
+            initialDate: getVietnamDateContext().day,
             locale: 'vi',
             firstDay: 1,
             headerToolbar: isMobile
@@ -2171,6 +2232,11 @@
         const m2 = document.getElementById('searchMonthMerged');
         if (m1 && m1.value !== val) m1.value = val;
         if (m2 && m2.value !== val) m2.value = val;
+    }
+
+    async function handleSearchMonthChange(val) {
+        syncSearchMonth(val);
+        await refreshCurrentMonthData();
     }
 
     function updateMergeSelectionBadge() {
