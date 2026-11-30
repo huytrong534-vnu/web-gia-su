@@ -600,20 +600,59 @@
         }
 
         /* ===== PRINT ===== */
+        #printInvoiceRoot { display: none; }
+        @page { size: A4 portrait; margin: 10mm; }
         @media print {
-            body * { visibility: hidden; }
-            #invoiceResult, #invoiceResult * { visibility: visible; }
-            #invoiceResult {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                border: none !important;
-                box-shadow: none !important;
-                padding: 10px !important;
+            html, body {
+                width: 100% !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                background: #ffffff !important;
             }
-            .no-print { display: none !important; }
-            .app-header { display: none !important; }
+            body.printing-invoice > *:not(#printInvoiceRoot) { display: none !important; }
+            body.printing-invoice #printInvoiceRoot {
+                display: block !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                color: #17222c !important;
+                background: #ffffff !important;
+            }
+            body.printing-invoice #printInvoiceRoot,
+            body.printing-invoice #printInvoiceRoot * {
+                visibility: visible !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            body.printing-invoice .invoice-print-document {
+                position: static !important;
+                width: 100% !important;
+                max-width: none !important;
+                margin: 0 !important;
+                padding: 7mm !important;
+                border: 1px solid #d7dce1 !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                background: #ffffff !important;
+                font-size: 11pt;
+            }
+            body.printing-invoice .invoice-print-document .table-responsive { overflow: visible !important; }
+            body.printing-invoice .invoice-print-document table { width: 100% !important; }
+            body.printing-invoice .invoice-print-document tr,
+            body.printing-invoice .invoice-print-document .invoice-summary-grid,
+            body.printing-invoice .invoice-print-document .invoice-total-card,
+            body.printing-invoice .invoice-print-document .qr-card-box {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            body.printing-invoice .invoice-print-document .qr-card-box img {
+                width: 42mm !important;
+                max-width: 42mm !important;
+                height: auto !important;
+            }
+            body:not(.printing-invoice) #printInvoiceRoot { display: none !important; }
         }
 
         @media (max-width: 767.98px) {
@@ -1900,7 +1939,7 @@
                             <button id="btnDownloadInvoice" onclick="downloadInvoiceImage()" class="btn btn-outline-primary flex-grow-1 fw-bold py-2" style="border-radius: 12px;">
                                 <i class="bi bi-download me-1"></i> Lưu / Tải ảnh phiếu
                             </button>
-                            <button onclick="window.print()" class="btn btn-outline-secondary fw-bold px-3 py-2" style="border-radius: 12px;">
+                            <button onclick="printInvoice()" class="btn btn-outline-secondary fw-bold px-3 py-2" style="border-radius: 12px;">
                                 <i class="bi bi-printer me-1"></i> In / PDF
                             </button>
                         </div>
@@ -1980,6 +2019,8 @@
         </section>
     </div>
 </div>
+
+<div id="printInvoiceRoot" aria-hidden="true"></div>
 
 <!-- ===== MODAL CHI TIẾT & TRẠNG THÁI BUỔI HỌC ===== -->
 <div class="modal fade" id="editModal" tabindex="-1">
@@ -3700,6 +3741,70 @@
             dlBtn.download = fileName;
         }
         if (previewModal) previewModal.show();
+    }
+
+    async function waitForInvoicePrintAssets(root) {
+        if (document.fonts?.ready) {
+            try { await document.fonts.ready; } catch (_) {}
+        }
+
+        const imagePromises = Array.from(root.querySelectorAll('img')).map(image => {
+            if (image.complete && image.naturalWidth > 0) {
+                return image.decode ? image.decode().catch(() => {}) : Promise.resolve();
+            }
+            return new Promise(resolve => {
+                const finish = () => resolve();
+                image.addEventListener('load', finish, { once: true });
+                image.addEventListener('error', finish, { once: true });
+                setTimeout(finish, 4000);
+            });
+        });
+        await Promise.all(imagePromises);
+    }
+
+    async function prepareInvoicePrint() {
+        if (!currentInvoiceData) {
+            alert('Chưa có thông tin phiếu học phí!');
+            return false;
+        }
+
+        const source = document.getElementById('invoiceResult');
+        const printRoot = document.getElementById('printInvoiceRoot');
+        if (!source || !printRoot) {
+            alert('Không thể chuẩn bị phiếu để in. Vui lòng bấm Làm mới và thử lại.');
+            return false;
+        }
+
+        const printable = source.cloneNode(true);
+        printable.removeAttribute('id');
+        printable.classList.add('invoice-print-document');
+        printable.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
+        printRoot.replaceChildren(printable);
+        printRoot.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('printing-invoice');
+
+        await waitForInvoicePrintAssets(printRoot);
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        return true;
+    }
+
+    async function printInvoice() {
+        const ready = await prepareInvoicePrint();
+        if (!ready) return;
+
+        const cleanup = () => {
+            document.body.classList.remove('printing-invoice');
+            document.getElementById('printInvoiceRoot')?.setAttribute('aria-hidden', 'true');
+        };
+        window.addEventListener('afterprint', cleanup, { once: true });
+
+        try {
+            window.print();
+        } catch (error) {
+            cleanup();
+            console.error('Lỗi mở hộp thoại in:', error);
+            alert('Không thể mở hộp thoại In / PDF. Vui lòng thử lại bằng trình duyệt Chrome hoặc Edge.');
+        }
     }
 
     async function downloadInvoiceImage() {
