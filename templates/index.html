@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#4f46e5">
+    <meta name="theme-color" content="#17222c">
     <title>Sổ Tay Lịch Gia Sư Pro</title>
     <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <!-- FullCalendar & Html2Canvas -->
@@ -721,6 +721,434 @@
                 animation-iteration-count: 1 !important;
             }
         }
+        /* ===== HỒ SƠ GIA SƯ — 2026 REDESIGN ===== */
+        :root {
+            --ink: #17222c;
+            --ink-soft: #263541;
+            --paper: #f2efe6;
+            --paper-deep: #e7e1d4;
+            --sheet: #fffdf7;
+            --line: #c9c2b4;
+            --blue: #1e5ae8;
+            --blue-dark: #1644b5;
+            --coral: #f45d48;
+            --mustard: #f2c84b;
+            --mint: #24a77a;
+            --muted-ink: #5d686f;
+            --primary: var(--blue);
+            --primary-dark: var(--blue-dark);
+            --primary-gradient: var(--blue);
+            --bg-body: var(--paper);
+            --card-border: var(--line);
+            --card-shadow: 0 18px 36px -28px rgba(23, 34, 44, 0.55), 0 6px 18px -15px rgba(23, 34, 44, 0.3);
+        }
+
+        html { background: var(--ink); }
+        body {
+            background:
+                linear-gradient(rgba(23, 34, 44, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(23, 34, 44, 0.035) 1px, transparent 1px),
+                var(--paper);
+            background-size: 24px 24px;
+            font-family: 'Be Vietnam Pro', sans-serif;
+            color: var(--ink);
+            padding-bottom: 0;
+        }
+        ::selection { background: var(--mustard); color: var(--ink); }
+        * { scrollbar-width: thin; scrollbar-color: var(--ink-soft) var(--paper-deep); }
+        *::-webkit-scrollbar { width: 9px; height: 9px; }
+        *::-webkit-scrollbar-track { background: var(--paper-deep); }
+        *::-webkit-scrollbar-thumb { background: var(--ink-soft); border: 2px solid var(--paper-deep); }
+        button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+            outline: 3px solid var(--mustard);
+            outline-offset: 3px;
+        }
+
+        #mainAppWrapper { min-height: 100vh; }
+        .workspace-rail {
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 1030;
+            width: 92px;
+            padding: 20px 12px 16px;
+            background: var(--ink);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            border-right: 1px solid rgba(255,255,255,.12);
+        }
+        .rail-mark {
+            width: 52px;
+            height: 52px;
+            margin: 0 auto 26px;
+            display: grid;
+            place-items: center;
+            background: var(--mustard);
+            color: var(--ink);
+            font-size: 1.35rem;
+            border-radius: 6px 18px 6px 6px;
+            box-shadow: 0 9px 22px -13px rgba(242,200,75,.85);
+        }
+        .rail-nav { display: grid; gap: 8px; }
+        .rail-button {
+            border: 1px solid transparent;
+            background: transparent;
+            color: #cbd3d8;
+            min-height: 62px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            align-content: center;
+            gap: 4px;
+            font: inherit;
+            font-size: .62rem;
+            font-weight: 600;
+            line-height: 1.2;
+            transition: background .2s ease, color .2s ease, border-color .2s ease;
+        }
+        .rail-button i { font-size: 1.12rem; }
+        .rail-button:hover, .rail-button.active {
+            color: #fff;
+            background: var(--ink-soft);
+            border-color: rgba(255,255,255,.14);
+        }
+        .rail-button.active { color: var(--mustard); }
+        .rail-footer { margin-top: auto; }
+
+        .app-header {
+            left: 92px;
+            width: calc(100% - 92px);
+            padding: 14px 28px;
+            background: rgba(242, 239, 230, .96);
+            color: var(--ink);
+            border-bottom: 1px solid var(--line);
+            box-shadow: 0 9px 28px -28px rgba(23,34,44,.6);
+            backdrop-filter: blur(14px);
+        }
+        .header-inner, .app-content { max-width: 1880px; }
+        .header-brand > .d-flex { gap: 10px !important; }
+        .header-brand > .d-flex > i { color: var(--blue); }
+        .header-title { font-size: 1rem; letter-spacing: -.025em; }
+        .header-meta { color: var(--muted-ink); opacity: 1 !important; }
+        .btn-header-action {
+            min-height: 38px;
+            padding: 7px 11px;
+            background: var(--sheet);
+            color: var(--ink);
+            border: 1px solid var(--line);
+            border-radius: 7px;
+            backdrop-filter: none;
+            box-shadow: 0 4px 12px -10px rgba(23,34,44,.5);
+        }
+        .btn-header-action:hover { background: var(--ink); color: #fff; transform: translateY(-1px); }
+        .qr-action { background: var(--mustard); border-color: #d6ac26; }
+
+        .app-content {
+            margin-left: 92px;
+            width: calc(100% - 92px);
+            padding: 22px 28px 32px !important;
+        }
+        .workspace-intro {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 18px;
+            margin: 2px 0 18px;
+        }
+        .workspace-intro h1 {
+            margin: 0;
+            font-size: clamp(1.55rem, 2.5vw, 2.45rem);
+            font-weight: 800;
+            letter-spacing: -.04em;
+            line-height: 1.08;
+        }
+        .workspace-intro p { margin: 7px 0 0; color: var(--muted-ink); font-size: .84rem; }
+        .workspace-primary-action {
+            border: 0;
+            border-radius: 7px;
+            background: var(--blue);
+            color: #fff;
+            padding: 11px 16px;
+            font: inherit;
+            font-size: .82rem;
+            font-weight: 700;
+            box-shadow: 0 12px 24px -16px rgba(30,90,232,.8);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+        .workspace-primary-action:hover { transform: translateY(-2px); box-shadow: 0 16px 28px -15px rgba(30,90,232,.9); }
+
+        .stats-ledger {
+            display: grid !important;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0 !important;
+            margin: 0 0 18px !important;
+            background: var(--ink);
+            border: 1px solid var(--ink);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 16px 32px -26px rgba(23,34,44,.9);
+        }
+        .stats-ledger > [class*="col-"] { width: auto; padding: 0; }
+        .stat-card {
+            min-height: 86px;
+            padding: 16px 18px;
+            border: 0;
+            border-right: 1px solid rgba(255,255,255,.16);
+            border-radius: 0;
+            background: var(--ink);
+            color: #fff;
+            box-shadow: none;
+            gap: 12px;
+        }
+        .stats-ledger > div:last-child .stat-card { border-right: 0; }
+        .stat-card:hover { transform: none; background: var(--ink-soft); box-shadow: none; }
+        .stat-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 7px !important;
+            background: transparent !important;
+            border: 1px solid rgba(255,255,255,.22);
+            color: var(--mustard);
+            font-size: 1rem;
+        }
+        .stat-title { color: #aeb9bf; font-size: .65rem; letter-spacing: .08em; }
+        .stat-value, .stat-value.text-success, .stat-value.text-danger {
+            color: #fff !important;
+            font-size: clamp(.98rem, 1.2vw, 1.25rem);
+        }
+
+        .workspace-grid {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) minmax(310px, 370px);
+            gap: 18px !important;
+            align-items: start;
+            margin: 0 !important;
+        }
+        .workspace-calendar, .workspace-inspector { width: auto; padding: 0; max-width: none; }
+        .workspace-calendar { grid-column: 1; order: 1 !important; min-width: 0; }
+        .workspace-inspector { grid-column: 2; order: 2 !important; min-width: 0; position: sticky; top: 88px; }
+
+        .calendar-stage {
+            background: var(--sheet);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+        }
+        .calendar-stage-head {
+            min-height: 74px;
+            padding: 15px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            border-bottom: 1px solid var(--line);
+            background: linear-gradient(90deg, rgba(30,90,232,.07), transparent 58%);
+        }
+        .calendar-stage-head h2 { margin: 0; font-size: 1.08rem; font-weight: 800; letter-spacing: -.025em; }
+        .calendar-stage-head p { margin: 4px 0 0; font-size: .74rem; color: var(--muted-ink); }
+        .calendar-legend { justify-content: flex-end !important; margin: 0 !important; }
+        .legend-pill {
+            padding: 5px 8px;
+            border: 0;
+            border-radius: 5px;
+            background: var(--paper);
+            color: var(--muted-ink);
+            font-size: .66rem;
+            box-shadow: none;
+        }
+        #calendar {
+            border: 0;
+            border-radius: 0;
+            padding: 14px 16px 18px;
+            background: var(--sheet);
+            box-shadow: none;
+        }
+        .fc .fc-toolbar { padding: 0 0 12px; margin: 0 !important; border-bottom: 1px solid var(--line); }
+        .fc .fc-toolbar-title { color: var(--ink); font-size: clamp(1.05rem, 1.5vw, 1.35rem) !important; letter-spacing: -.035em; }
+        .fc .fc-button {
+            min-height: 34px;
+            border-radius: 6px !important;
+            border: 1px solid var(--line) !important;
+            background: var(--paper) !important;
+            color: var(--ink) !important;
+            font-family: inherit !important;
+            font-size: .72rem !important;
+            padding: 6px 10px !important;
+        }
+        .fc .fc-button:hover { background: var(--paper-deep) !important; }
+        .fc .fc-button-active, .fc .fc-button-primary:not(:disabled).fc-button-active {
+            background: var(--blue) !important;
+            border-color: var(--blue) !important;
+        }
+        .fc-theme-standard td, .fc-theme-standard th, .fc-theme-standard .fc-scrollgrid { border-color: #ddd6c8 !important; }
+        .fc-theme-standard th { background: var(--paper); color: var(--ink) !important; }
+        .fc .fc-daygrid-day-number { color: var(--ink); text-decoration: none; font-size: .75rem; padding: 6px 7px; }
+        .fc .fc-day-today { background: rgba(242,200,75,.16) !important; }
+        .fc .fc-day-today .fc-daygrid-day-number { background: var(--mustard); border-radius: 50%; color: var(--ink); }
+        .fc-event {
+            border-radius: 5px !important;
+            padding: 4px 6px !important;
+            border: 1px solid rgba(23,34,44,.12) !important;
+            box-shadow: 0 5px 10px -9px rgba(23,34,44,.65);
+            transition: transform .16s ease, filter .16s ease;
+        }
+
+        .inspector-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            margin-bottom: 9px;
+            padding: 5px;
+            background: var(--ink);
+            border-radius: 9px;
+        }
+        .inspector-tab {
+            min-height: 43px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            background: transparent;
+            color: #cbd3d8;
+            font: inherit;
+            font-size: .68rem;
+            font-weight: 700;
+        }
+        .inspector-tab i { display: block; margin-bottom: 2px; font-size: .95rem; }
+        .inspector-tab:hover { color: #fff; background: var(--ink-soft); }
+        .inspector-tab.active { background: var(--mustard); color: var(--ink); }
+        .workspace-panel { display: none; }
+        .workspace-panel.active { display: block; animation: panel-in .28s cubic-bezier(.2,.8,.2,1) both; }
+        @keyframes panel-in { from { opacity: .65; transform: translateX(8px); clip-path: inset(0 0 0 12px); } to { opacity: 1; transform: none; clip-path: inset(0); } }
+
+        .glass-card {
+            padding: 17px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: var(--sheet);
+            box-shadow: var(--card-shadow);
+        }
+        .section-header {
+            margin: -17px -17px 16px;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--line);
+            color: var(--ink) !important;
+            font-size: .86rem;
+        }
+        .section-header i { color: var(--blue); }
+        .section-header span { counter-reset: none; }
+        .form-label-custom { color: var(--muted-ink); font-size: .7rem; letter-spacing: .01em; }
+        .form-control, .form-select, .input-group-text {
+            min-height: 42px;
+            border-radius: 6px;
+            border-color: var(--line);
+            background-color: #fffefa;
+            color: var(--ink);
+            font-family: inherit;
+            font-size: .82rem;
+        }
+        .form-control::placeholder { color: #7c858a; opacity: 1; }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(30,90,232,.14);
+        }
+        .btn-gradient-primary, .btn-gradient-success, .btn-gradient-danger {
+            min-height: 43px;
+            border: 0;
+            border-radius: 6px;
+            background: var(--blue) !important;
+            color: #fff;
+            box-shadow: 0 10px 20px -14px rgba(30,90,232,.8);
+        }
+        .btn-gradient-success { background: var(--mint) !important; }
+        .btn-gradient-danger { background: var(--coral) !important; }
+        .student-item { border-radius: 6px; border-color: var(--line); background: #fffefa; box-shadow: none; }
+        .color-chip { width: 32px; height: 32px; box-shadow: none; }
+        .color-chip.active { border-color: var(--ink); box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--ink); }
+        .weekday-grid label { border-radius: 5px; }
+        .form-switch .form-check-input:checked { background-color: var(--blue); border-color: var(--blue); }
+        .alert-light, .bg-light { background-color: var(--paper) !important; }
+
+        .invoice-total-card { background: var(--coral); color: #fff; border-radius: 7px; }
+        .invoice-total-card .text-danger, .invoice-total-card .text-muted { color: #fff !important; }
+        .qr-card-box { border-radius: 7px; background: var(--paper); border-color: var(--line); }
+        .modal-content { border-radius: 10px !important; border: 1px solid var(--line) !important; font-family: inherit; }
+        .modal-header { border-color: var(--line); }
+
+        @media (max-width: 1199.98px) {
+            .workspace-grid { grid-template-columns: minmax(0, 1fr) 330px; }
+            .calendar-stage-head { align-items: flex-start; flex-direction: column; }
+            .calendar-legend { justify-content: flex-start !important; }
+        }
+        @media (max-width: 991.98px) {
+            .workspace-rail {
+                inset: auto 0 0 0;
+                width: 100%;
+                height: calc(68px + var(--safe-bottom));
+                padding: 7px 12px calc(7px + var(--safe-bottom));
+                flex-direction: row;
+                border-right: 0;
+                border-top: 1px solid rgba(255,255,255,.14);
+            }
+            .rail-mark { display: none; }
+            .rail-nav { width: 100%; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+            .rail-button { min-height: 50px; font-size: .59rem; }
+            .rail-button i { font-size: 1rem; }
+            .rail-footer { display: none; }
+            .app-header { left: 0; width: 100%; }
+            .app-content { margin-left: 0; width: 100%; padding-bottom: calc(92px + var(--safe-bottom)) !important; }
+            .workspace-grid { grid-template-columns: 1fr; }
+            .workspace-calendar, .workspace-inspector { grid-column: 1; }
+            .workspace-inspector { position: static; }
+            .stats-ledger { grid-template-columns: repeat(2, 1fr); }
+            .stat-card { border-bottom: 1px solid rgba(255,255,255,.16); }
+            .stats-ledger > div:nth-child(2n) .stat-card { border-right: 0; }
+        }
+        @media (max-width: 767.98px) {
+            .app-header { position: sticky; padding: 9px 12px; }
+            .header-title { font-size: .85rem; }
+            .header-copyright { display: none; }
+            .btn-header-action { min-width: 39px; padding: 7px 9px; }
+            .qr-action span { display: none; }
+            .app-content { padding: 14px 10px calc(88px + var(--safe-bottom)) !important; }
+            .workspace-intro { align-items: flex-start; margin-bottom: 13px; }
+            .workspace-intro h1 { font-size: 1.4rem; }
+            .workspace-intro p { max-width: 27ch; font-size: .72rem; }
+            .workspace-primary-action { padding: 9px 11px; white-space: nowrap; }
+            .stats-ledger { margin-bottom: 12px !important; }
+            .stat-card { min-height: 70px; padding: 11px; gap: 9px; }
+            .stat-icon { width: 32px; height: 32px; }
+            .stat-title { font-size: .57rem; }
+            .stat-value, .stat-value.text-success, .stat-value.text-danger { font-size: .83rem; }
+            .workspace-grid { gap: 12px !important; }
+            .calendar-stage-head { padding: 12px; min-height: auto; }
+            .calendar-stage-head h2 { font-size: .95rem; }
+            .calendar-legend { width: 100%; overflow-x: auto; flex-wrap: nowrap !important; justify-content: flex-start !important; padding-bottom: 2px; }
+            .legend-pill { flex: 0 0 auto; }
+            #calendar { padding: 8px; }
+            .fc .fc-toolbar { gap: 7px; }
+            .fc .fc-toolbar-chunk:nth-child(2) { order: -1; width: 100%; text-align: left; }
+            .fc .fc-toolbar-title { font-size: 1.03rem !important; }
+            .fc .fc-button { min-height: 32px; font-size: .64rem !important; padding: 5px 8px !important; }
+            .inspector-tabs { position: sticky; top: 69px; z-index: 12; }
+            .glass-card { padding: 15px; }
+            .section-header { margin: -15px -15px 14px; }
+        }
+        @media (max-width: 575.98px) {
+            .app-header { position: sticky; padding: 10px 11px; }
+            .header-inner { align-items: center !important; flex-wrap: nowrap !important; gap: 8px !important; }
+            .header-brand { width: auto; flex: 1 1 auto; padding: 0; border-bottom: 0; }
+            .header-brand > .d-flex > i { display: none; }
+            .header-title { display: block; font-size: .78rem; white-space: nowrap; }
+            .header-meta { display: none; }
+            .header-actions { width: auto; flex: 0 0 auto; gap: 5px !important; }
+            .header-actions .btn-header-action { min-width: 35px; min-height: 35px; padding: 6px 8px; }
+            .header-actions .qr-action { flex: 0 0 auto; }
+            .workspace-intro { padding-top: 2px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+        }
     </style>
 </head>
 <body>
@@ -819,6 +1247,28 @@
 
 <!-- ===== GIAO DIỆN CHÍNH (HIỆN KHI ĐÃ ĐĂNG NHẬP) ===== -->
 <div id="mainAppWrapper" class="d-none">
+    <aside class="workspace-rail no-print" aria-label="Điều hướng nhanh">
+        <div class="rail-mark" aria-hidden="true"><i class="bi bi-journal-bookmark-fill"></i></div>
+        <nav class="rail-nav">
+            <button type="button" class="rail-button active" data-rail-target="calendar" onclick="focusWorkspace('calendar')">
+                <i class="bi bi-calendar3"></i><span>Lịch dạy</span>
+            </button>
+            <button type="button" class="rail-button" data-rail-target="students" onclick="focusWorkspace('students')">
+                <i class="bi bi-people"></i><span>Học sinh</span>
+            </button>
+            <button type="button" class="rail-button" data-rail-target="lesson" onclick="focusWorkspace('lesson')">
+                <i class="bi bi-calendar-plus"></i><span>Thêm buổi</span>
+            </button>
+            <button type="button" class="rail-button" data-rail-target="invoice" onclick="focusWorkspace('invoice')">
+                <i class="bi bi-receipt"></i><span>Học phí</span>
+            </button>
+        </nav>
+        <div class="rail-footer">
+            <button type="button" class="rail-button" onclick="openBankModal()" title="Cài đặt hồ sơ và VietQR">
+                <i class="bi bi-gear"></i><span>Cài đặt</span>
+            </button>
+        </div>
+    </aside>
     <!-- HEADER BAR -->
     <header class="app-header no-print">
         <div class="header-inner d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -851,6 +1301,16 @@
 
     <div class="app-content container-fluid px-3 px-md-4 py-3">
 
+        <section class="workspace-intro no-print" aria-labelledby="workspaceHeading">
+            <div>
+                <h1 id="workspaceHeading">Bàn làm việc tháng <span id="workspaceMonthLabel"></span></h1>
+                <p id="workspaceDateLabel">Lịch dạy, hồ sơ học sinh và học phí trong một luồng làm việc.</p>
+            </div>
+            <button type="button" class="workspace-primary-action" onclick="focusWorkspace('lesson')">
+                <i class="bi bi-plus-lg me-1"></i> Thêm buổi học
+            </button>
+        </section>
+
         <!-- Cảnh báo nếu mở nhầm qua file:// -->
         <div id="fileProtocolAlert" class="alert alert-danger d-none mb-3 shadow-sm" role="alert">
             <i class="bi bi-exclamation-triangle-fill me-2 fs-5 align-middle"></i>
@@ -860,7 +1320,7 @@
         </div>
 
         <!-- ===== DASHBOARD STATS BAR ===== -->
-        <div class="row g-2 g-md-3 mb-3 no-print">
+        <div class="row g-2 g-md-3 mb-3 no-print stats-ledger">
             <div class="col-6 col-lg-3">
                 <div class="stat-card">
                     <div class="stat-icon" style="background: var(--primary-gradient);">
@@ -907,28 +1367,48 @@
             </div>
         </div>
 
-        <div class="row g-3">
+        <div class="row g-3 workspace-grid">
             <!-- ===== CALENDAR COLUMN ===== -->
-            <div class="col-xl-8 col-lg-7 order-1 order-lg-2 no-print">
+            <div class="col-xl-8 col-lg-7 order-1 order-lg-2 no-print workspace-calendar" id="workspaceCalendarRegion">
+                <section class="calendar-stage">
+                    <div class="calendar-stage-head">
+                        <div>
+                            <h2>Nhịp dạy trong tháng</h2>
+                            <p>Chạm vào một buổi để cập nhật trạng thái, thời gian hoặc ghi chú.</p>
+                        </div>
                 <div class="calendar-legend d-flex justify-content-center flex-wrap gap-2 mb-2" aria-label="Chú thích trạng thái lịch">
                     <span class="legend-pill"><span class="legend-dot" style="background: #4f46e5;"></span> Chưa dạy</span>
                     <span class="legend-pill"><span class="legend-dot" style="background: #10b981;"></span> Đã hoàn thành (✓)</span>
                     <span class="legend-pill"><span class="legend-dot" style="background: #64748b;"></span> Học sinh nghỉ (✕)</span>
                     <span class="legend-pill"><span class="legend-dot" style="background: #f59e0b;"></span> Dạy bù (↻)</span>
                 </div>
+                    </div>
                 <div class="calendar-mobile-hint"><i class="bi bi-hand-index-thumb"></i> Chạm vào chấm màu trong lịch để xem chi tiết buổi học.</div>
 
                 <div id="calendar"></div>
+                </section>
             </div>
 
             <!-- ===== SIDEBAR TOOLS ===== -->
-            <div class="col-xl-4 col-lg-5 order-2 order-lg-1">
+            <div class="col-xl-4 col-lg-5 order-2 order-lg-1 workspace-inspector" id="workspaceInspector">
+
+                <div class="inspector-tabs no-print" role="tablist" aria-label="Công cụ làm việc">
+                    <button type="button" class="inspector-tab active" data-panel-target="students" onclick="showWorkspacePanel('students')" role="tab" aria-selected="true">
+                        <i class="bi bi-person-lines-fill"></i>Học sinh
+                    </button>
+                    <button type="button" class="inspector-tab" data-panel-target="lesson" onclick="showWorkspacePanel('lesson')" role="tab" aria-selected="false">
+                        <i class="bi bi-calendar-plus"></i>Thêm buổi
+                    </button>
+                    <button type="button" class="inspector-tab" data-panel-target="invoice" onclick="showWorkspacePanel('invoice')" role="tab" aria-selected="false">
+                        <i class="bi bi-qr-code"></i>Học phí
+                    </button>
+                </div>
 
                 <!-- Card 1: Cài đặt học sinh & Màu sắc -->
-                <div class="glass-card mb-3 no-print">
+                <div class="glass-card workspace-panel active no-print" data-workspace-panel="students">
                     <div class="section-header text-primary">
                         <i class="bi bi-person-fill-gear"></i>
-                        <span>1. Cài đặt Học sinh & Học phí</span>
+                        <span>Hồ sơ học sinh</span>
                     </div>
                     <div class="row g-2 mb-2">
                         <div class="col-7">
@@ -976,10 +1456,10 @@
                 </div>
 
                 <!-- Card 2: Thêm lịch dạy & Cảnh báo trùng lịch -->
-                <div class="glass-card mb-3 no-print">
+                <div class="glass-card workspace-panel no-print" data-workspace-panel="lesson">
                     <div class="section-header text-success">
                         <i class="bi bi-calendar-plus-fill"></i>
-                        <span>2. Thêm lịch dạy</span>
+                        <span>Thêm buổi học</span>
                     </div>
 
                     <div class="mb-2">
@@ -1039,10 +1519,10 @@
                 </div>
 
                 <!-- Card 3: Tính tiền & Phiếu học phí -->
-                <div class="glass-card">
+                <div class="glass-card workspace-panel" data-workspace-panel="invoice">
                     <div class="section-header text-danger no-print">
                         <i class="bi bi-receipt-cutoff"></i>
-                        <span>3. Tổng kết học phí cuối tháng</span>
+                        <span>Chốt học phí tháng</span>
                     </div>
 
                     <!-- Thanh tiêu đề chế độ tính: đơn lẻ hoặc gộp -->
@@ -1495,6 +1975,57 @@
             month,
             endOfMonth: `${month}-${String(lastDayNumber).padStart(2, '0')}`
         };
+    }
+
+    function updateWorkspaceDate(date = new Date()) {
+        const monthLabel = document.getElementById('workspaceMonthLabel');
+        const dateLabel = document.getElementById('workspaceDateLabel');
+        if (monthLabel) {
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            monthLabel.textContent = `${month}/${date.getFullYear()}`;
+        }
+        if (dateLabel) {
+            const readable = new Intl.DateTimeFormat('vi-VN', {
+                timeZone: APP_TIME_ZONE,
+                weekday: 'long',
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            }).format(new Date());
+            dateLabel.textContent = `${readable} · Lịch, hồ sơ và học phí được đồng bộ theo tháng đang xem.`;
+        }
+    }
+
+    function showWorkspacePanel(panel) {
+        document.querySelectorAll('[data-workspace-panel]').forEach(el => {
+            el.classList.toggle('active', el.dataset.workspacePanel === panel);
+        });
+        document.querySelectorAll('[data-panel-target]').forEach(button => {
+            const isActive = button.dataset.panelTarget === panel;
+            button.classList.toggle('active', isActive);
+            button.setAttribute('aria-selected', String(isActive));
+        });
+        document.querySelectorAll('[data-rail-target]').forEach(button => {
+            button.classList.toggle('active', button.dataset.railTarget === panel);
+        });
+
+        const inspector = document.getElementById('workspaceInspector');
+        if (window.innerWidth < 992 && inspector) {
+            inspector.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    function focusWorkspace(target) {
+        if (target === 'calendar') {
+            document.querySelectorAll('[data-rail-target]').forEach(button => {
+                button.classList.toggle('active', button.dataset.railTarget === 'calendar');
+            });
+            const calendarRegion = document.getElementById('workspaceCalendarRegion');
+            if (calendarRegion) calendarRegion.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if (calendar) setTimeout(() => calendar.updateSize(), 260);
+            return;
+        }
+        showWorkspacePanel(target);
     }
 
     async function refreshCurrentMonthData() {
@@ -2007,7 +2538,7 @@
         const calendarEl = document.getElementById('calendar');
 
         calendar = new FullCalendar.Calendar(calendarEl, {
-            initialView: isMobile ? 'timeGridDay' : 'timeGridWeek',
+            initialView: 'dayGridMonth',
             initialDate: getVietnamDateContext().day,
             locale: 'vi',
             firstDay: 1,
@@ -2020,6 +2551,16 @@
             height: isMobile ? 'auto' : 680,
             expandRows: !isMobile,
             events: '/api/lessons',
+            datesSet: function(info) {
+                const anchor = info.view.currentStart;
+                const visibleMonth = `${anchor.getFullYear()}-${String(anchor.getMonth() + 1).padStart(2, '0')}`;
+                const monthInput = document.getElementById('searchMonth');
+                if (monthInput && monthInput.value !== visibleMonth) {
+                    syncSearchMonth(visibleMonth);
+                    if (currentUser) loadStats();
+                }
+                updateWorkspaceDate(anchor);
+            },
             eventClick: function(info) {
                 const props = info.event.extendedProps;
                 document.getElementById('editLessonId').value = info.event.id;
